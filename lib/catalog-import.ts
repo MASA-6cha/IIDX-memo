@@ -1,8 +1,8 @@
 import {z} from 'zod';
 import {normalized,songs as sampleSongs,seriesNames as builtInSeriesNames,type Catalog,type Chart,type Song,type Difficulty,type RadarValues,type ImportedChartInfo,type ImportedSongInfo} from './iidx-data';
 import {canonicalSongId} from './iidx-ids';
-import {songNames,identityPublicId,publicSongId,rememberSongNames,reconcileSongIdentities,applyAnalyzedChart,resolveSongId} from './song-identity';
-import {playTitleFormatKey} from './play-title';
+import {currentMusicId,verifiedPublicAliases,songNames,identityPublicId,publicSongId,rememberSongNames,reconcileSongIdentities,applyAnalyzedChart,resolveSongId} from './song-identity';
+import {officialPlayTitleAliases,playTitleFormatKey} from './play-title';
 import {isBemaniWikiImport,parseBemaniWikiImport} from './bemaniwiki-import';
 
 export const DEFAULT_CATALOG_IMPORT_URL='https://raw.githubusercontent.com/MASA-6cha/iidx-song-data/main/songs.json';
@@ -35,8 +35,12 @@ export function parseCatalogImport(text:string):CatalogImport{
  if(value&&typeof value==='object'&&'schema' in value&&value.schema==='iidx-song-identities/1'){
   const mapped=z.object({schema:z.literal('iidx-song-identities/1'),links:z.array(z.object({music_id:z.number().int().min(1).max(999999999),song_key:z.string().regex(/^iidx-data-table:\d{1,12}$/)})).min(1).max(20000)}).safeParse(value);
   if(!mapped.success)throw new Error('曲ID対応表の形式が不正です。');
-  const links=mapped.data.links;if(new Set(links.map(x=>x.music_id)).size!==links.length||new Set(links.map(x=>x.song_key)).size!==links.length)throw new Error('曲ID対応表は1対1で指定してください。');
-  return {kind:'identities',identityLinks:links.map(x=>({musicId:x.music_id,publicId:x.song_key.replace('iidx-data-table:','idt-')})),songs:[],chartCount:0,warningCount:0,skippedEmptyCharts:0,skippedUnnamedSongs:0};
+  const links=mapped.data.links.map(row=>{
+   const pub=row.song_key.replace('iidx-data-table:','idt-');
+   return {musicId:currentMusicId(row.music_id),publicId:verifiedPublicAliases[pub]??pub};
+  });
+  if(new Set(links.map(x=>x.musicId)).size!==links.length||new Set(links.map(x=>x.publicId)).size!==links.length)throw new Error('曲ID対応表は1対1で指定してください。');
+  return {kind:'identities',identityLinks:links,songs:[],chartCount:0,warningCount:0,skippedEmptyCharts:0,skippedUnnamedSongs:0};
  }
  const root=z.object({schema:z.enum([schemaName,'iidx-song-supplement/1']),songs:z.array(z.unknown()).min(1).max(20000)}).safeParse(value);
  if(!root.success)throw new Error(`対応形式は「${schemaName}」「iidx-song-supplement/1」、またはBEMANIWikiのIIDX34 JSONです。`);
@@ -47,7 +51,7 @@ export function parseCatalogImport(text:string):CatalogImport{
   if(input&&typeof input==='object'&&('title' in input?input.title==null||(typeof input.title==='string'&&!input.title.trim()):true)){skippedUnnamedSongs++;continue;}
   const parsed=supplement?supplementSong.safeParse(input):rawSong.safeParse(input);
   if(!parsed.success)throw new Error(`${index+1}曲目の ${parsed.error.issues[0].path.join('.')} を読み取れませんでした。`);
-  const song={...parsed.data,title:parsed.data.title!,artist:parsed.data.artist??'アーティスト不明'};
+  const song={...parsed.data,music_id:parsed.data.music_id==null?null:currentMusicId(parsed.data.music_id),title:parsed.data.title!,artist:parsed.data.artist??'アーティスト不明'};
   const supplementId='song_key' in song?String(song.song_key).replace('iidx-data-table:','idt-'):undefined;
   const unique=supplementId??String(song.music_id);if(seen.has(unique))throw new Error(`曲ID ${unique} が重複しています。`);seen.add(unique);
   const charts:ImportedChart[]=[];
@@ -82,10 +86,10 @@ const nameKey=playTitleFormatKey;
 const songKey=(song:Pick<Song,'title'|'artist'>)=>JSON.stringify([nameKey(song.title),nameKey(song.artist)]);
 const sampleIds=new Map(sampleSongs.map(song=>[songKey(song),canonicalSongId(song.id)]));
 function indexSongs(songs:Song[]){
- const keys=new Map<string,Song[]>(),titles=new Map<string,Song[]>(),ids=new Map<number,Song[]>();
+ const keys=new Map<string,Song[]>(),titles=new Map<string,Song[]>(),ids=new Map<number,Song[]>(),publicIds=new Map<string,Song[]>();
  const add=<K>(map:Map<K,Song[]>,key:K,song:Song)=>map.set(key,[...(map.get(key)??[]),song]);
- for(const song of songs){for(const name of songNames(song)){if(!(keys.get(songKey(name))??[]).some(s=>s.id===song.id))add(keys,songKey(name),song);if(!(titles.get(nameKey(name.title))??[]).some(s=>s.id===song.id))add(titles,nameKey(name.title),song);}if(song.importedInfo)add(ids,song.importedInfo.musicId,song);}
- return {keys,titles,ids};
+ for(const song of songs){const pub=publicSongId(song);if(pub)add(publicIds,pub,song);for(const name of songNames(song)){if(!(keys.get(songKey(name))??[]).some(s=>s.id===song.id))add(keys,songKey(name),song);if(!(titles.get(nameKey(name.title))??[]).some(s=>s.id===song.id))add(titles,nameKey(name.title),song);}if(song.importedInfo)add(ids,song.importedInfo.musicId,song);}
+ return {keys,titles,ids,publicIds};
 }
 const withChartInfo=applyAnalyzedChart;
 function withSongInfo(song:Song,info:ImportedSongInfo):Song{return rememberSongNames({...song,title:info.title,artist:info.artist,...(info.genre!==undefined?{genre:info.genre}:{}),importedInfo:info},song);}
@@ -97,8 +101,9 @@ export type CatalogImportResult={catalog:Catalog;updatedSongs:number;addedSongs:
 export function mergeCatalogImport(previous:Catalog|null,data:CatalogImport,origin:ImportOrigin,now=new Date().toISOString()):CatalogImportResult{
  if(data.kind==='identities'){
   if(!previous)throw new Error('先に楽曲DBまたは解析JSONを取り込んでください。');
+  previous=reconcileStoredCatalog(previous);
   const links={...previous.songIdentities?.links};
-  for(const row of data.identityLinks??[]){if(links[row.musicId]&&links[row.musicId]!==row.publicId)throw new Error(`music_id ${row.musicId} は別の曲に対応済みです。`);links[row.musicId]=row.publicId;}
+  for(const row of data.identityLinks??[]){const pub=verifiedPublicAliases[row.publicId]??row.publicId;if(links[row.musicId]&&links[row.musicId]!==pub)throw new Error(`music_id ${row.musicId} は別の曲に対応済みです。`);links[row.musicId]=pub;}
   if(new Set(Object.values(links)).size!==Object.keys(links).length)throw new Error('同じ通常DB曲に複数のmusic_idを指定できません。');
   for(const song of previous.songs)if(song.importedInfo&&publicSongId(song)&&links[song.importedInfo.musicId]&&links[song.importedInfo.musicId]!==publicSongId(song))throw new Error(`${song.title} は別の通常DB曲に対応済みです。`);
   const catalog=applySavedSupplement(reconcileSongIdentities({...stripSupplement(previous)!,songIdentities:{links,redirects:{...previous.songIdentities?.redirects}}}),previous.songs);
@@ -108,7 +113,7 @@ export function mergeCatalogImport(previous:Catalog|null,data:CatalogImport,orig
  if(data.kind==='supplement'||data.kind==='wiki'){
   const catalog:Catalog=previous??{schemaVersion:1,source:'iidx-data-table',fetchedAt:now,sourceUpdatedAt:null,seriesNames:{},songs:[],charts:[]};
   const saved={data,origin,importedAt:now};
-  const redirects={...catalog.songIdentities?.redirects};
+  const redirects={...(catalog.songIdentities?.redirects??verifiedPublicAliases)};
   // Keep IDs already used by a saved manual supplement before adding the crawl.
   if(data.kind==='wiki'){
    const lookup=indexSongs(catalog.songs);
@@ -120,19 +125,21 @@ export function mergeCatalogImport(previous:Catalog|null,data:CatalogImport,orig
  const identities=previous?.songs??[];
  previous=stripSupplement(previous);
  const catalog:Catalog=previous??{schemaVersion:1,source:'iidx-info-exporter',fetchedAt:now,sourceUpdatedAt:null,seriesNames:{[-2]:'シリーズ不明'},songs:[],charts:[]};
- const songs=new Map(catalog.songs.map(s=>[s.id,s])),charts=new Map(catalog.charts.map(c=>[c.id,c])),lookup=indexSongs([...catalog.songs,...identities.filter(song=>!catalog.songs.some(base=>base.id===song.id))]),claimed=new Set<string>();
+ const songs=new Map(catalog.songs.map(s=>[s.id,s])),charts=new Map(catalog.charts.map(c=>[c.id,c])),lookup=indexSongs([...catalog.songs,...identities.filter(song=>!songs.has(song.id))]),claimed=new Set<string>();
  const issues:CatalogImportIssue[]=[],examples:{title:string;kind:'更新'|'追加';charts:number}[]=[];
  let updatedSongs=0,addedSongs=0,updatedCharts=0,addedCharts=0,acceptedCharts=0;
  for(const input of data.songs){
   if(!input.charts.length)continue;
   const mapped=input.musicId===null?undefined:identityPublicId(input.musicId,catalog);
-  const byId=input.musicId===null?[]:lookup.ids.get(input.musicId)??[],byName=mapped?catalog.songs.filter(s=>publicSongId(s)===mapped):lookup.keys.get(songKey(input))??[];
-  const candidates=byId.length?byId:byName;
+  const byId=input.musicId===null?undefined:lookup.ids.get(input.musicId);
+  const byPublic=mapped?lookup.publicIds.get(mapped):undefined;
+  const byName=lookup.keys.get(songKey(input))??[];
+  const candidates=byId??byPublic??(mapped?byName.filter(song=>!publicSongId(song)):byName);
   const reject=(reason:string)=>issues.push({musicId:input.musicId,title:input.title,reason});
   if(candidates.length>1){reject('対応する既存曲が複数あります');continue;}
   const old=candidates[0]?{...candidates[0]}:undefined;
   if(old)delete old.supplementBase;
-  if(!old&&(lookup.titles.get(nameKey(input.title))?.length)){reject('曲名は一致しますが、アーティストが異なります');continue;}
+  if(!old&&lookup.titles.has(nameKey(input.title))){reject('曲名は一致しますが、アーティストが異なります');continue;}
   if(old?.importedInfo&&old.importedInfo.musicId!==input.musicId){reject('既存曲に別のmusic_idが登録されています');continue;}
   const id=old?.id??(!previous?sampleIds.get(songKey(input)):undefined)??`arcade-${input.musicId}`;
   if(claimed.has(id)||(!old&&songs.has(id))){reject('同じ曲への重複した対応を検出しました');continue;}claimed.add(id);
@@ -205,20 +212,25 @@ function mergeSupplement(base:Catalog,data:CatalogImport,origin:ImportOrigin,now
  const knownBpm=(bpm:string|undefined)=>!!bpm&&/\d/.test(bpm)&&bpm!=='0';
  for(const input of data.songs){
   if(!input.charts.length||!input.supplementId)continue;
-  const byId=songs.get(resolveSongId(input.supplementId,redirects)),byName=(lookup.keys.get(songKey(input))??[]).filter(song=>data.kind!=='wiki'||song.series===input.version||song.series===-2);
+  const byId=songs.get(resolveSongId(input.supplementId,redirects));
+  const publicId=verifiedPublicAliases[input.supplementId]??input.supplementId;
+  const aliases=officialPlayTitleAliases[publicId]??[];
+  const titles=aliases.some(t=>nameKey(t)===nameKey(input.title))?[input.title,...aliases]:[input.title];
+  const byName=[...new Set(titles.flatMap(title=>lookup.keys.get(songKey({title,artist:input.artist}))??[]))]
+   .filter(song=>data.kind!=='wiki'||song.series===input.version||song.series===-2);
   const byMusicId=input.musicId===null?[]:lookup.ids.get(input.musicId)??[];
   const matches=byMusicId.length?byMusicId:byName;
   const reject=(reason:string)=>issues.push({musicId:input.musicId,title:input.title,reason});
   if(data.kind==='wiki'&&!byId&&!matches.length&&(hints.keys.get(songKey(input))??[]).length>1){reject('保存済みの対応候補が複数あります');continue;}
   if(data.kind==='wiki'&&!byId&&!matches.length&&hints.titles.has(nameKey(input.title))&&!hints.keys.has(songKey(input))){reject('保存済みの曲名は一致しますが、アーティストが異なります');continue;}
-  if(byId&&!songNames(byId).some(name=>nameKey(name.title)===nameKey(input.title))){reject('曲IDと曲名が一致しません');continue;}
+  if(byId&&!songNames(byId).some(name=>titles.some(title=>nameKey(name.title)===nameKey(title)))){reject('曲IDと曲名が一致しません');continue;}
   if(byId&&data.kind==='wiki'&&byId.series!==input.version&&byId.series!==-2){reject('既存曲のシリーズがIIDX34と一致しません');continue;}
   if(!byId&&matches.length>1){reject('対応する既存曲が複数あります');continue;}
   const old=byId??matches[0];
   if(!old&&(lookup.titles.get(nameKey(input.title))?.length)){reject('曲名は一致しますが、アーティストが異なります');continue;}
   const id=old?.id??resolveSongId(input.supplementId,redirects);
-  if(data.kind==='wiki'&&id!==input.supplementId)redirects[input.supplementId]=id;
   if(claimed.has(id)){reject('同じ曲への重複した対応を検出しました');continue;}claimed.add(id);
+  if(id!==input.supplementId)redirects[input.supplementId]=id;
   const first=input.charts.find(chart=>knownBpm(chart.bpm));
   const song:Song={...(old??{id,titleSource:{kind:data.kind==='wiki'?'wiki':'supplement',...origin,sourceId:input.supplementId},title:input.title,artist:input.artist,series:input.version??-2,bpm:first?.bpm??'—',soflan:input.charts.some(chart=>chart.soflan),removed:false}),supplementBase:old?.supplementBase===undefined?old??null:old.supplementBase};
   if(song.series===-2&&input.version)song.series=input.version;

@@ -22,6 +22,10 @@
       "song_key": "iidx-data-table:114"
     },
     {
+      "music_id": 1007,
+      "song_key": "iidx-data-table:118"
+    },
+    {
       "music_id": 1008,
       "song_key": "iidx-data-table:104"
     },
@@ -38,8 +42,16 @@
       "song_key": "iidx-data-table:101"
     },
     {
+      "music_id": 1015,
+      "song_key": "iidx-data-table:103"
+    },
+    {
       "music_id": 1017,
       "song_key": "iidx-data-table:113"
+    },
+    {
+      "music_id": 1019,
+      "song_key": "iidx-data-table:109"
     },
     {
       "music_id": 1020,
@@ -128,6 +140,10 @@
     {
       "music_id": 2005,
       "song_key": "iidx-data-table:209"
+    },
+    {
+      "music_id": 2006,
+      "song_key": "iidx-data-table:214"
     },
     {
       "music_id": 2007,
@@ -390,6 +406,10 @@
       "song_key": "iidx-data-table:427"
     },
     {
+      "music_id": 4017,
+      "song_key": "iidx-data-table:428"
+    },
+    {
       "music_id": 4018,
       "song_key": "iidx-data-table:431"
     },
@@ -410,8 +430,16 @@
       "song_key": "iidx-data-table:443"
     },
     {
+      "music_id": 4023,
+      "song_key": "iidx-data-table:448"
+    },
+    {
       "music_id": 4024,
       "song_key": "iidx-data-table:420"
+    },
+    {
+      "music_id": 4025,
+      "song_key": "iidx-data-table:446"
     },
     {
       "music_id": 4026,
@@ -570,6 +598,10 @@
       "song_key": "iidx-data-table:508"
     },
     {
+      "music_id": 5023,
+      "song_key": "iidx-data-table:540"
+    },
+    {
       "music_id": 5024,
       "song_key": "iidx-data-table:530"
     },
@@ -586,16 +618,20 @@
       "song_key": "iidx-data-table:535"
     },
     {
-      "music_id": 5028,
-      "song_key": "iidx-data-table:505"
-    },
-    {
       "music_id": 5029,
       "song_key": "iidx-data-table:510"
     },
     {
+      "music_id": 5030,
+      "song_key": "iidx-data-table:534"
+    },
+    {
       "music_id": 5201,
       "song_key": "iidx-data-table:501"
+    },
+    {
+      "music_id": 5202,
+      "song_key": "iidx-data-table:505"
     },
     {
       "music_id": 5205,
@@ -702,6 +738,10 @@
       "song_key": "iidx-data-table:636"
     },
     {
+      "music_id": 6023,
+      "song_key": "iidx-data-table:644"
+    },
+    {
       "music_id": 6024,
       "song_key": "iidx-data-table:638"
     },
@@ -728,6 +768,10 @@
     {
       "music_id": 6030,
       "song_key": "iidx-data-table:613"
+    },
+    {
+      "music_id": 6031,
+      "song_key": "iidx-data-table:643"
     },
     {
       "music_id": 6201,
@@ -780,6 +824,10 @@
     {
       "music_id": 7003,
       "song_key": "iidx-data-table:704"
+    },
+    {
+      "music_id": 7004,
+      "song_key": "iidx-data-table:705"
     },
     {
       "music_id": 7006,
@@ -858,6 +906,10 @@
       "song_key": "iidx-data-table:728"
     },
     {
+      "music_id": 7026,
+      "song_key": "iidx-data-table:747"
+    },
+    {
       "music_id": 7027,
       "song_key": "iidx-data-table:732"
     },
@@ -872,6 +924,10 @@
     {
       "music_id": 7030,
       "song_key": "iidx-data-table:735"
+    },
+    {
+      "music_id": 7031,
+      "song_key": "iidx-data-table:746"
     },
     {
       "music_id": 7032,
@@ -984,6 +1040,10 @@
     {
       "music_id": 8019,
       "song_key": "iidx-data-table:821"
+    },
+    {
+      "music_id": 8020,
+      "song_key": "iidx-data-table:855"
     },
     {
       "music_id": 8022,
@@ -1122,6 +1182,10 @@
       "song_key": "iidx-data-table:927"
     },
     {
+      "music_id": 9003,
+      "song_key": "iidx-data-table:968"
+    },
+    {
       "music_id": 9004,
       "song_key": "iidx-data-table:907"
     },
@@ -1136,6 +1200,10 @@
     {
       "music_id": 9007,
       "song_key": "iidx-data-table:908"
+    },
+    {
+      "music_id": 9008,
+      "song_key": "iidx-data-table:970"
     },
     {
       "music_id": 9009,
@@ -1222,8 +1290,16 @@
       "song_key": "iidx-data-table:902"
     },
     {
+      "music_id": 9030,
+      "song_key": "iidx-data-table:948"
+    },
+    {
       "music_id": 9032,
       "song_key": "iidx-data-table:939"
+    },
+    {
+      "music_id": 9033,
+      "song_key": "iidx-data-table:966"
     },
     {
       "music_id": 9034,
@@ -1232,6 +1308,10 @@
     {
       "music_id": 9035,
       "song_key": "iidx-data-table:960"
+    },
+    {
+      "music_id": 9036,
+      "song_key": "iidx-data-table:967"
     },
     {
       "music_id": 9037,
@@ -1256,6 +1336,10 @@
     {
       "music_id": 9042,
       "song_key": "iidx-data-table:930"
+    },
+    {
+      "music_id": 9043,
+      "song_key": "iidx-data-table:969"
     },
     {
       "music_id": 9044,
@@ -1426,8 +1510,16 @@
       "song_key": "iidx-data-table:1007"
     },
     {
+      "music_id": 10020,
+      "song_key": "iidx-data-table:1046"
+    },
+    {
       "music_id": 10021,
       "song_key": "iidx-data-table:1047"
+    },
+    {
+      "music_id": 10022,
+      "song_key": "iidx-data-table:1058"
     },
     {
       "music_id": 10023,
@@ -1456,6 +1548,10 @@
     {
       "music_id": 10030,
       "song_key": "iidx-data-table:1051"
+    },
+    {
+      "music_id": 10031,
+      "song_key": "iidx-data-table:1060"
     },
     {
       "music_id": 10032,
@@ -1666,6 +1762,10 @@
       "song_key": "iidx-data-table:1123"
     },
     {
+      "music_id": 11028,
+      "song_key": "iidx-data-table:1148"
+    },
+    {
       "music_id": 11029,
       "song_key": "iidx-data-table:1105"
     },
@@ -1742,6 +1842,10 @@
       "song_key": "iidx-data-table:1130"
     },
     {
+      "music_id": 11050,
+      "song_key": "iidx-data-table:1157"
+    },
+    {
       "music_id": 11051,
       "song_key": "iidx-data-table:1137"
     },
@@ -1792,6 +1896,10 @@
     {
       "music_id": 12008,
       "song_key": "iidx-data-table:1219"
+    },
+    {
+      "music_id": 12009,
+      "song_key": "iidx-data-table:1216"
     },
     {
       "music_id": 12010,
@@ -1906,6 +2014,10 @@
       "song_key": "iidx-data-table:1249"
     },
     {
+      "music_id": 12039,
+      "song_key": "iidx-data-table:1261"
+    },
+    {
       "music_id": 12040,
       "song_key": "iidx-data-table:1247"
     },
@@ -1928,6 +2040,10 @@
     {
       "music_id": 12045,
       "song_key": "iidx-data-table:1233"
+    },
+    {
+      "music_id": 12046,
+      "song_key": "iidx-data-table:1262"
     },
     {
       "music_id": 12047,
@@ -2024,6 +2140,10 @@
     {
       "music_id": 13011,
       "song_key": "iidx-data-table:1324"
+    },
+    {
+      "music_id": 13012,
+      "song_key": "iidx-data-table:1361"
     },
     {
       "music_id": 13013,
@@ -2214,10 +2334,6 @@
       "song_key": "iidx-data-table:3918"
     },
     {
-      "music_id": 13206,
-      "song_key": "iidx-data-table:3921"
-    },
-    {
       "music_id": 13208,
       "song_key": "iidx-data-table:3954"
     },
@@ -2320,6 +2436,10 @@
     {
       "music_id": 14021,
       "song_key": "iidx-data-table:1426"
+    },
+    {
+      "music_id": 14022,
+      "song_key": "iidx-data-table:1463"
     },
     {
       "music_id": 14023,
@@ -2562,6 +2682,10 @@
       "song_key": "iidx-data-table:1506"
     },
     {
+      "music_id": 15020,
+      "song_key": "iidx-data-table:1564"
+    },
+    {
       "music_id": 15021,
       "song_key": "iidx-data-table:1514"
     },
@@ -2596,6 +2720,14 @@
     {
       "music_id": 15029,
       "song_key": "iidx-data-table:1554"
+    },
+    {
+      "music_id": 15030,
+      "song_key": "iidx-data-table:1563"
+    },
+    {
+      "music_id": 15031,
+      "song_key": "iidx-data-table:1568"
     },
     {
       "music_id": 15032,
@@ -2666,8 +2798,16 @@
       "song_key": "iidx-data-table:1530"
     },
     {
+      "music_id": 15050,
+      "song_key": "iidx-data-table:1570"
+    },
+    {
       "music_id": 15051,
       "song_key": "iidx-data-table:1541"
+    },
+    {
+      "music_id": 15052,
+      "song_key": "iidx-data-table:1573"
     },
     {
       "music_id": 15054,
@@ -2782,8 +2922,16 @@
       "song_key": "iidx-data-table:1622"
     },
     {
+      "music_id": 16016,
+      "song_key": "iidx-data-table:1656"
+    },
+    {
       "music_id": 16017,
       "song_key": "iidx-data-table:1603"
+    },
+    {
+      "music_id": 16018,
+      "song_key": "iidx-data-table:1623"
     },
     {
       "music_id": 16019,
@@ -2820,6 +2968,10 @@
     {
       "music_id": 16027,
       "song_key": "iidx-data-table:1625"
+    },
+    {
+      "music_id": 16028,
+      "song_key": "iidx-data-table:1660"
     },
     {
       "music_id": 16029,
@@ -2870,6 +3022,10 @@
       "song_key": "iidx-data-table:1628"
     },
     {
+      "music_id": 16041,
+      "song_key": "iidx-data-table:101644"
+    },
+    {
       "music_id": 16042,
       "song_key": "iidx-data-table:1606"
     },
@@ -2888,6 +3044,10 @@
     {
       "music_id": 16046,
       "song_key": "iidx-data-table:1616"
+    },
+    {
+      "music_id": 16047,
+      "song_key": "iidx-data-table:101643"
     },
     {
       "music_id": 16049,
@@ -3074,6 +3234,10 @@
       "song_key": "iidx-data-table:1760"
     },
     {
+      "music_id": 17035,
+      "song_key": "iidx-data-table:1706"
+    },
+    {
       "music_id": 17036,
       "song_key": "iidx-data-table:1755"
     },
@@ -3092,6 +3256,10 @@
     {
       "music_id": 17041,
       "song_key": "iidx-data-table:1748"
+    },
+    {
+      "music_id": 17042,
+      "song_key": "iidx-data-table:1773"
     },
     {
       "music_id": 17043,
@@ -3122,6 +3290,10 @@
       "song_key": "iidx-data-table:1717"
     },
     {
+      "music_id": 17050,
+      "song_key": "iidx-data-table:1711"
+    },
+    {
       "music_id": 17051,
       "song_key": "iidx-data-table:1705"
     },
@@ -3136,6 +3308,10 @@
     {
       "music_id": 17054,
       "song_key": "iidx-data-table:1725"
+    },
+    {
+      "music_id": 17055,
+      "song_key": "iidx-data-table:1767"
     },
     {
       "music_id": 17056,
@@ -3284,6 +3460,10 @@
     {
       "music_id": 18025,
       "song_key": "iidx-data-table:1822"
+    },
+    {
+      "music_id": 18026,
+      "song_key": "iidx-data-table:1877"
     },
     {
       "music_id": 18027,
@@ -3540,6 +3720,10 @@
     {
       "music_id": 19017,
       "song_key": "iidx-data-table:1915"
+    },
+    {
+      "music_id": 19018,
+      "song_key": "iidx-data-table:1926"
     },
     {
       "music_id": 19019,
@@ -4278,6 +4462,10 @@
       "song_key": "iidx-data-table:2129"
     },
     {
+      "music_id": 21035,
+      "song_key": "iidx-data-table:2187"
+    },
+    {
       "music_id": 21036,
       "song_key": "iidx-data-table:2113"
     },
@@ -4376,6 +4564,10 @@
     {
       "music_id": 21061,
       "song_key": "iidx-data-table:2174"
+    },
+    {
+      "music_id": 21062,
+      "song_key": "iidx-data-table:4025"
     },
     {
       "music_id": 21063,
@@ -4750,6 +4942,10 @@
       "song_key": "iidx-data-table:2242"
     },
     {
+      "music_id": 22068,
+      "song_key": "iidx-data-table:2245"
+    },
+    {
       "music_id": 22069,
       "song_key": "iidx-data-table:3996"
     },
@@ -4824,6 +5020,10 @@
     {
       "music_id": 22087,
       "song_key": "iidx-data-table:2277"
+    },
+    {
+      "music_id": 22088,
+      "song_key": "iidx-data-table:2275"
     },
     {
       "music_id": 22089,
@@ -5116,6 +5316,10 @@
     {
       "music_id": 23065,
       "song_key": "iidx-data-table:4026"
+    },
+    {
+      "music_id": 23066,
+      "song_key": "iidx-data-table:4027"
     },
     {
       "music_id": 23067,
@@ -5504,6 +5708,10 @@
     {
       "music_id": 24070,
       "song_key": "iidx-data-table:2446"
+    },
+    {
+      "music_id": 24071,
+      "song_key": "iidx-data-table:2448"
     },
     {
       "music_id": 24072,
@@ -5958,6 +6166,10 @@
       "song_key": "iidx-data-table:2560"
     },
     {
+      "music_id": 25089,
+      "song_key": "iidx-data-table:2573"
+    },
+    {
       "music_id": 25090,
       "song_key": "iidx-data-table:2567"
     },
@@ -5968,6 +6180,10 @@
     {
       "music_id": 25092,
       "song_key": "iidx-data-table:2576"
+    },
+    {
+      "music_id": 25093,
+      "song_key": "iidx-data-table:2577"
     },
     {
       "music_id": 25094,
@@ -6136,6 +6352,10 @@
     {
       "music_id": 26039,
       "song_key": "iidx-data-table:2628"
+    },
+    {
+      "music_id": 26040,
+      "song_key": "iidx-data-table:2695"
     },
     {
       "music_id": 26041,
@@ -7954,6 +8174,10 @@
       "song_key": "iidx-data-table:3026"
     },
     {
+      "music_id": 30067,
+      "song_key": "iidx-data-table:1091"
+    },
+    {
       "music_id": 30068,
       "song_key": "iidx-data-table:3025"
     },
@@ -9158,6 +9382,10 @@
       "song_key": "iidx-data-table:53"
     },
     {
+      "music_id": 32275,
+      "song_key": "iidx-data-table:3921"
+    },
+    {
       "music_id": 32276,
       "song_key": "iidx-data-table:51"
     },
@@ -9374,12 +9602,20 @@
       "song_key": "iidx-data-table:3390"
     },
     {
+      "music_id": 33049,
+      "song_key": "iidx-data-table:103316"
+    },
+    {
       "music_id": 33050,
       "song_key": "iidx-data-table:3307"
     },
     {
       "music_id": 33051,
       "song_key": "iidx-data-table:3375"
+    },
+    {
+      "music_id": 33052,
+      "song_key": "iidx-data-table:3308"
     },
     {
       "music_id": 33053,
@@ -9666,22 +9902,6 @@
       "song_key": "iidx-data-table:3399"
     },
     {
-      "music_id": 33130,
-      "song_key": "iidx-data-table:2900"
-    },
-    {
-      "music_id": 33131,
-      "song_key": "iidx-data-table:2899"
-    },
-    {
-      "music_id": 33132,
-      "song_key": "iidx-data-table:3401"
-    },
-    {
-      "music_id": 33133,
-      "song_key": "iidx-data-table:3402"
-    },
-    {
       "music_id": 33284,
       "song_key": "iidx-data-table:73"
     },
@@ -9802,8 +10022,168 @@
       "song_key": "iidx-data-table:92"
     },
     {
+      "music_id": 34000,
+      "song_key": "iidx-data-table:103419"
+    },
+    {
+      "music_id": 34001,
+      "song_key": "iidx-data-table:3430"
+    },
+    {
+      "music_id": 34005,
+      "song_key": "iidx-data-table:3417"
+    },
+    {
+      "music_id": 34008,
+      "song_key": "iidx-data-table:3432"
+    },
+    {
+      "music_id": 34011,
+      "song_key": "iidx-data-table:3408"
+    },
+    {
+      "music_id": 34014,
+      "song_key": "iidx-data-table:3420"
+    },
+    {
+      "music_id": 34015,
+      "song_key": "iidx-data-table:3434"
+    },
+    {
+      "music_id": 34016,
+      "song_key": "iidx-data-table:3401"
+    },
+    {
+      "music_id": 34020,
+      "song_key": "iidx-data-table:103424"
+    },
+    {
+      "music_id": 34022,
+      "song_key": "iidx-data-table:3409"
+    },
+    {
+      "music_id": 34028,
+      "song_key": "iidx-data-table:3413"
+    },
+    {
+      "music_id": 34031,
+      "song_key": "iidx-data-table:3416"
+    },
+    {
+      "music_id": 34032,
+      "song_key": "iidx-data-table:3415"
+    },
+    {
+      "music_id": 34035,
+      "song_key": "iidx-data-table:3410"
+    },
+    {
+      "music_id": 34037,
+      "song_key": "iidx-data-table:3407"
+    },
+    {
+      "music_id": 34038,
+      "song_key": "iidx-data-table:3423"
+    },
+    {
+      "music_id": 34043,
+      "song_key": "iidx-data-table:3429"
+    },
+    {
+      "music_id": 34044,
+      "song_key": "iidx-data-table:3414"
+    },
+    {
+      "music_id": 34045,
+      "song_key": "iidx-data-table:3418"
+    },
+    {
+      "music_id": 34047,
+      "song_key": "iidx-data-table:3425"
+    },
+    {
+      "music_id": 34050,
+      "song_key": "iidx-data-table:3406"
+    },
+    {
+      "music_id": 34055,
+      "song_key": "iidx-data-table:3404"
+    },
+    {
+      "music_id": 34061,
+      "song_key": "iidx-data-table:3422"
+    },
+    {
+      "music_id": 34062,
+      "song_key": "iidx-data-table:3412"
+    },
+    {
+      "music_id": 34064,
+      "song_key": "iidx-data-table:3405"
+    },
+    {
       "music_id": 34065,
       "song_key": "iidx-data-table:3411"
+    },
+    {
+      "music_id": 34067,
+      "song_key": "iidx-data-table:3402"
+    },
+    {
+      "music_id": 34068,
+      "song_key": "iidx-data-table:3403"
+    },
+    {
+      "music_id": 34075,
+      "song_key": "iidx-data-table:3427"
+    },
+    {
+      "music_id": 34077,
+      "song_key": "iidx-data-table:3435"
+    },
+    {
+      "music_id": 34078,
+      "song_key": "iidx-data-table:2899"
+    },
+    {
+      "music_id": 34079,
+      "song_key": "iidx-data-table:2900"
+    },
+    {
+      "music_id": 34080,
+      "song_key": "iidx-data-table:3431"
+    },
+    {
+      "music_id": 34081,
+      "song_key": "iidx-data-table:3428"
+    },
+    {
+      "music_id": 34082,
+      "song_key": "iidx-data-table:3426"
+    },
+    {
+      "music_id": 34084,
+      "song_key": "iidx-data-table:3433"
+    },
+    {
+      "music_id": 34085,
+      "song_key": "iidx-data-table:3441"
+    },
+    {
+      "music_id": 34088,
+      "song_key": "iidx-data-table:3436"
+    },
+    {
+      "music_id": 34089,
+      "song_key": "iidx-data-table:3439"
+    },
+    {
+      "music_id": 34091,
+      "song_key": "iidx-data-table:3438"
+    },
+    {
+      "music_id": 34092,
+      "song_key": "iidx-data-table:3437"
     }
   ],
   "description": "解析JSONとIIDX Data Tableを曲名・アーティストの正規化一致および既存の確認済み別名で1対1照合。曖昧な曲・旧譜面は除外。 公式曲名の表記差は公開CSV・両DBの曲名、アーティストと譜面を照合して追記。",
@@ -9815,5 +10195,45 @@
     "https://github.com/tts1374/iidx_all_songs_master/tree/e9cf28b19794576ee9c78ed014007e7e75baa81e/data",
     "https://tateren.hateblo.jp/entry/2017/12/25/234622"
   ],
-  "analysis_blob_sha": "7bf6dd31b40a4c94a5551d0b791d6578ef8b857f"
+  "analysis_blob_sha": "7bf6dd31b40a4c94a5551d0b791d6578ef8b857f",
+  "public_id_aliases": {
+    "idt-102886": "idt-2886",
+    "idt-3316": "idt-103316",
+    "idt-3386": "idt-103386",
+    "idt-3419": "idt-103419",
+    "idt-3424": "idt-103424",
+    "idt-4060": "idt-104060"
+  },
+  "music_id_aliases": {
+    "4525": 4217,
+    "5028": 5202,
+    "6500": 1500,
+    "6523": 6212,
+    "6531": 6213,
+    "7531": 7204,
+    "8530": 8130,
+    "9508": 9408,
+    "9531": 15302,
+    "9533": 9301,
+    "9543": 9306,
+    "10520": 15222,
+    "13206": 32275,
+    "13512": 13215,
+    "15520": 15221,
+    "15530": 15301,
+    "15531": 15220,
+    "15536": 15218,
+    "15550": 15219,
+    "15552": 15217,
+    "16516": 16212,
+    "16528": 16213,
+    "16541": 16214,
+    "17542": 17200,
+    "18526": 18203,
+    "24571": 15201,
+    "33130": 34079,
+    "33131": 34078,
+    "33132": 34016,
+    "33133": 34067
+  }
 }

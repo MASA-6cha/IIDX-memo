@@ -120,3 +120,83 @@ test('Official titles resolve by music_id before a public DB download and surviv
  assert.equal(importedFirst.songs[0].id,gameOnly.songs[0].id);
  assert.equal(providerFirst.songs[0].id,provider.songs[0].id);
 });
+
+test('Saved 月下散刃 and 月下散刄 become one row per chart and keep scores, side settings and favorites',async()=>{
+ const {reconcileStoredCatalog}=await loadSource('../lib/catalog-import.ts');
+ const old='idt-3424',current='idt-103424';
+ const catalog=base([song(old,'月下散刃'),song(current,'月下散刄')],[
+  chart(old,{noteCount:null}),chart(current,{noteCount:1501}),
+  chart(old,{id:old+':DP:ANOTHER',mode:'DP',noteCount:1588}),
+ ]);
+ catalog.songIdentities={links:{34020:old},redirects:{[current]:old}};
+ const repaired=reconcileStoredCatalog(catalog);
+ assert.deepEqual(repaired.songs.map(s=>s.id),[current]);
+ assert.deepEqual(songNames(repaired.songs[0]).map(n=>n.title).sort(),['月下散刃','月下散刄'].sort());
+ assert.equal(repaired.songIdentities.links[34020],current);
+ assert.deepEqual(repaired.charts.map(c=>[c.id,c.noteCount]),[[current+':SP:ANOTHER',1501],[current+':DP:ANOTHER',1588]]);
+ const played={gameVersion:34,exScore:2476,djLevel:'AA',lamp:'CLEAR',pgreat:null,great:null,missCount:null,fetchedAt:at,importedAt:at};
+ const unplayed={...played,exScore:0,djLevel:null,lamp:'NO PLAY'};
+ for(const [playedId,unusedId] of [[old,current],[current,old]]){
+  const state=initialState(),legacy=old+':SP:ANOTHER',target=current+':SP:ANOTHER';
+  state.songIdentities=catalog.songIdentities;
+  for(const [key,comment] of [[legacy+':1P','LEFT'],[target+':2P','RIGHT'],[old+':DP:ANOTHER','DP']]){
+   const note=blankNote();note.left.comment=comment;state.notes[key]=note;
+  }
+  state.folders[0].songIds=[old,current];state.folders[0].chartIds=[legacy,target,old+':DP:ANOTHER'];
+  state.playData={imports:{},records:{[playedId+':SP:ANOTHER']:played,[unusedId+':SP:ANOTHER']:unplayed},
+   history:{[legacy]:{33:{...played,gameVersion:33,exScore:2410}}}};
+  const migrated=migrateLegacyState(state,repaired);
+  assert.equal(migrated.conflicts,0);assert.deepEqual(migrated.state.playData.records,{[target]:played});
+  assert.deepEqual(migrated.state.playData.history[target],{33:{...played,gameVersion:33,exScore:2410},34:played});
+  assert.deepEqual(migrated.state.folders[0].songIds,[current]);
+  assert.deepEqual(migrated.state.folders[0].chartIds,[target,current+':DP:ANOTHER']);
+  assert.equal(migrated.state.notes[target+':1P'].left.comment,'LEFT');assert.equal(migrated.state.notes[target+':2P'].left.comment,'RIGHT');
+  assert.equal(migrated.state.notes[current+':DP:ANOTHER'].left.comment,'DP');
+  const reopened=reconcileStoredCatalog(JSON.parse(JSON.stringify(repaired)));
+  assert.deepEqual(migrateLegacyState(migrated.state,reopened).state,migrated.state);
+ }
+});
+
+test('Retired game IDs migrate cached records and either order of game JSON refreshes',async()=>{
+ const {reconcileStoredCatalog}=await loadSource('../lib/catalog-import.ts');
+ const retired=33132,current=34016,title='9-1';
+ const historic=mergeCatalogImport(null,input(current,title),origin,at).catalog;
+ const legacy=structuredClone(historic);legacy.songs[0].id='arcade-'+retired;legacy.songs[0].importedInfo.musicId=retired;
+ legacy.charts[0].songId=legacy.songs[0].id;legacy.charts[0].id=legacy.charts[0].songId+':SP:ANOTHER';
+ legacy.songIdentities={links:{[retired]:historic.songIdentities.links[current]},redirects:{}};
+ for(const order of [[retired,current],[current,retired]]){
+  let catalog=reconcileStoredCatalog(legacy);
+  for(const id of order)catalog=mergeCatalogImport(catalog,input(id,title),origin,at).catalog;
+  assert.deepEqual(catalog.songs.map(s=>[s.id,s.importedInfo.musicId]),[['arcade-'+current,current]]);
+  assert.deepEqual(catalog.charts.map(c=>c.id),['arcade-'+current+':SP:ANOTHER']);
+  assert.equal(catalog.songIdentities.redirects['arcade-'+retired],'arcade-'+current);
+  assert.equal(catalog.songIdentities.links[retired],undefined);
+ }
+});
+
+test('Wiki and supplement alone resolve a reviewed spelling in either import order',()=>{
+ const title='月下散刄',artist='Artist';
+ const wiki=parseCatalogImport(JSON.stringify({schema_version:1,source:{name:'BEMANIWiki 2nd'},updated_at:at,
+  songs:[{title,artist,series:34,availability:'listed',charts:{SP:{A:{exists:true,level:12}}}}]}));
+ const supplement=parseCatalogImport(JSON.stringify({schema:'iidx-song-supplement/1',
+  songs:[{music_id:null,title:'月下散刃',artist,version:34,song_key:'iidx-data-table:3424',charts:{SPA:{level:12,note_count:1501}}}]}));
+ for(const [first,second] of [[wiki,supplement],[supplement,wiki]]){
+  const initial=mergeCatalogImport(null,first,origin,at).catalog;
+  const result=mergeCatalogImport(initial,second,origin,at);
+  assert.deepEqual(result.issues,[]);assert.equal(result.catalog.songs.length,1);
+  assert.equal(result.catalog.songs[0].id,initial.songs[0].id);assert.equal(result.catalog.charts.length,1);
+  assert.equal(result.catalog.charts[0].noteCount,1501);
+  const withGame=mergeCatalogImport(result.catalog,input(34020,title,artist),origin,at);
+  assert.equal(withGame.acceptedCharts,1);assert.deepEqual(withGame.issues,[]);
+  assert.equal(withGame.catalog.songs.length,1);assert.equal(withGame.catalog.songs[0].id,initial.songs[0].id);
+  assert.equal(withGame.catalog.songs[0].importedInfo.musicId,34020);assert.equal(withGame.catalog.charts[0].radar.values[0],0);
+ }
+});
+
+test('A conflicting game ID on a reviewed provider alias is held apart',()=>{
+ const a=song('idt-3424','月下散刃'),b=song('idt-103424','月下散刄');
+ const attach=(s,musicId)=>({...s,importedInfo:{musicId,title:s.title,artist:s.artist,importedAt:at,origin}});
+ const repaired=reconcileSongIdentities(base([attach(a,900000001),attach(b,34020)]));
+ assert.equal(repaired.songs.length,2);assert.equal(repaired.charts.length,2);
+ assert(repaired.identityIssues.length);assert.equal(repaired.songIdentities.redirects[a.id],undefined);
+});

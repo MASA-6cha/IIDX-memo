@@ -21,13 +21,15 @@ iPhoneのホーム画面でも使えるIIDXの譜面別メモ。SP/DPのオプ�
 
 ## 最新バージョン
 
-**v1.45.0**（2026年12月3日 19:56 JST 更新・ChatGPT側の記録上の更新95回）
+**v1.45.1**（2026年12月3日 20:56 JST 更新・ChatGPT側の記録上の更新96回）
 
 更新回数は、初回作成を除くChatGPT側のソース更新履歴を基準に数えます。Site版・GitHub版への同じ変更の反映は1回とし、端末ごとの更新回数は数えません。
 
 ## 更新履歴
 
 日時は日本時間です。Site版とGitHub版向けの更新内容を記載しています。
+
+- **v1.45.1**：「月下散刃／月下散刄」など通常DBの重複6組を統合。ゲームと通常DBの対応を95組追加し、「9-1」「Ex-Otogibanashi」などゲーム側の旧ID30件を現行IDに対応付けました。保存済みのDBも起動時に修復し、旧IDのスコア・オプションメモ・お気に入りを引き継ぎます。
 
 - **v1.45.0**：公式曲名の対応表を135曲・136表記に拡張し、ゲーム側と通常DBの曲ID対応を17組追加。ゲームデータだけの端末にも適用します。公式表記の大文字・小文字で区別できる別曲を個別に照合し、BPM未掲載の通常DB曲も取り込めます。
 
@@ -132,7 +134,7 @@ GitHub Actionsが`main`への反映後に`pages-dist/`をGitHub Pagesへ公開�
 
 公式の楽曲一覧とCSVで使われる表記を、通常DBの曲IDごとに `lib/official-song-titles.json` に登録しています。ゲーム側の `music_id` との対応は `lib/song-identities.json` にあります。例えば、公式の「LOVE SHINE」はゲーム側の「LOVE♡SHINE」（music_id 9042）に対応します。「ZENITH」と「Zenith」はそれぞれ別の曲です。アプリ更新後の起動時に保存済みDBへ適用され、検索と次回のスコア取り込みで利用できます。以前に保存しなかったスコアは再取り込みしてください。
 
-対応を追加する際は、公式表記、ゲームデータの曲ID・アーティスト、通常DBの譜面を照合します。v1.45.0では公開されているZINRAIのDP用CSVを照合に使用しました。ゲームデータのみでは1,916曲・5,890譜面が一致しました。通常DB上で候補が重なる「二人ノ廃城幽踊宴」「PALETTE」「TEKNO KEISER」の計8譜面は確認対象です。
+対応を追加する際は、公式表記、ゲームデータの曲ID・アーティスト、通常DBの譜面を照合します。v1.45.0では公開されているZINRAIのDP用CSVを照合に使用しました。ゲームデータのみでは1,916曲・5,890譜面が一致しました。v1.45.1では「二人ノ廃城幽踊宴」「PALETTE」「TEKNO KEISER」の重複も解消し、通常DBを併用した保存データでも同じ5,890譜面すべてが一意に一致しました。
 
 照合資料は [公開CSVとAC別名資料](https://github.com/tts1374/iidx_all_songs_master/tree/e9cf28b19794576ee9c78ed014007e7e75baa81e/data)、[楽曲JSON](https://github.com/MASA-6cha/iidx-song-data/blob/1f5d9ca984662aea25b1dee390fc79ca59c5b96d/songs.json)、[通常DB](https://github.com/chinimuruhi/IIDX-Data-Table/tree/7ce82ed508535639f6e81052c9f01d3955861e3c/textage)、[旧CSVの表記差の調査](https://tateren.hateblo.jp/entry/2017/12/25/234622)を参照してください。
 

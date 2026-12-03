@@ -1,8 +1,8 @@
 import {z} from 'zod';
 import {difficulties,seriesNames,songs as sampleSongs,charts as sampleCharts,type AppState,type Catalog,type Chart,type Song,type Mode} from './iidx-data';
 import {additionalFiles,enrichCatalog} from './iidx-additional';
-import {reconcileSongIdentities,resolveSongId,resolveChartId} from './song-identity';
-import {collectPlayHistory} from './play-data';
+import {verifiedMusicAliases,reconcileSongIdentities,resolveSongId,resolveChartId} from './song-identity';
+import {collectPlayHistory,type PlayScore} from './play-data';
 import {preserveImportedCatalog,stripSupplement,applySavedSupplement} from './catalog-import';
 
 export const CATALOG_SOURCE_URL='https://chinimuruhi.github.io/IIDX-Data-Table/';
@@ -73,9 +73,24 @@ export async function fetchCatalog(onProgress:(completed:number,total:number)=>v
  }finally{clearTimeout(timeout);}
 }
 
+// An untouched NO PLAY entry can coexist with the actual result on the retired ID.
+function mergedScore(target:PlayScore|undefined,source:PlayScore){
+ if(!target||JSON.stringify(source)===JSON.stringify(target))return source;
+ if(source.gameVersion!==target.gameVersion)return null;
+ const untouched=(score:PlayScore)=>score.lamp==='NO PLAY'&&!score.djLevel&&!score.manual?.score&&!score.manual?.lamp
+  &&[score.exScore,score.pgreat,score.great,score.missCount].every(n=>n==null||n===0);
+ if(untouched(target)&&!untouched(source))return source;
+ if(untouched(source)&&!untouched(target))return target;
+ return null;
+}
 export function migrateLegacyState(state:AppState,catalog:Catalog):{state:AppState;moved:number;conflicts:number}{
  const songIds=new Set(catalog.songs.map(s=>s.id)),notes={...state.notes};let moved=0,conflicts=0;
  const redirects={...state.songIdentities?.redirects,...catalog.songIdentities?.redirects};
+ for(const id of songIds)delete redirects[id];
+ const links={...state.songIdentities?.links,...catalog.songIdentities?.links};
+ for(const [old,current] of Object.entries(verifiedMusicAliases)){
+  if(links[old]&&links[old]===links[current])delete links[old];
+ }
  const chartId=(id:string)=>resolveChartId(canonicalChartId(id),redirects),songId=(id:string)=>resolveSongId(canonicalSongId(id),redirects);
  for(const [key,note] of Object.entries(state.notes)){
   const next=chartId(key);if(next===key||!songIds.has(next.split(':')[0]))continue;
@@ -86,14 +101,18 @@ export function migrateLegacyState(state:AppState,catalog:Catalog):{state:AppSta
  for(const [id,value] of Object.entries(manualCharts)){const next=chartId(id);if(next!==id&&songIds.has(next.split(':')[0])){if(manualCharts[next]&&JSON.stringify(manualCharts[next])!==JSON.stringify(value)){conflicts++;continue;}manualCharts[next]=value;delete manualCharts[id];}}
  const folders=state.folders.map(f=>({...f,...(f.chartIds?{chartIds:Array.from(new Set(f.chartIds.map(id=>songIds.has(chartId(id).split(':')[0])?chartId(id):id)))}:{}),songIds:Array.from(new Set(f.songIds.map(id=>songIds.has(songId(id))?songId(id):id)))}));
  const records={...state.playData?.records};
- for(const [key,score] of Object.entries(records)){const next=chartId(key);if(next===key||!songIds.has(next.split(':')[0]))continue;if(records[next]&&JSON.stringify(records[next])!==JSON.stringify(score)){conflicts++;continue;}records[next]=score;delete records[key];}
+ for(const [key,score] of Object.entries(records)){
+  const next=chartId(key);if(next===key||!songIds.has(next.split(':')[0]))continue;
+  const result=mergedScore(records[next],score);if(!result){conflicts++;continue;}
+  records[next]=result;delete records[key];
+ }
  const history=collectPlayHistory(state.playData);
  for(const [key,scores] of Object.entries(history)){
   const next=chartId(key);if(next===key||!songIds.has(next.split(':')[0]))continue;
   const target={...history[next]},remaining:typeof scores={};
   for(const [version,score] of Object.entries(scores)){
-   if(target[version]&&JSON.stringify(target[version])!==JSON.stringify(score)){remaining[version]=score;conflicts++;}
-   else target[version]=score;
+   const result=mergedScore(target[version],score);
+   if(result)target[version]=result;else{remaining[version]=score;conflicts++;}
   }
   history[next]=target;if(Object.keys(remaining).length)history[key]=remaining;else delete history[key];
  }
@@ -107,7 +126,7 @@ export function migrateLegacyState(state:AppState,catalog:Catalog):{state:AppSta
   }
   songRecords[next]=target;if(Object.keys(remaining).length)songRecords[key]=remaining;else delete songRecords[key];
  }
- return {state:{...state,notes,folders,...(catalog.songIdentities?{songIdentities:{links:{...state.songIdentities?.links,...catalog.songIdentities.links},redirects}}:{}),...(state.manualCharts?{manualCharts}:{}),...(state.playData?{playData:{...state.playData,records,history,...(state.playData.songRecords?{songRecords}:{})}}:{})},moved,conflicts};
+ return {state:{...state,notes,folders,...(catalog.songIdentities?{songIdentities:{links,redirects}}:{}),...(state.manualCharts?{manualCharts}:{}),...(state.playData?{playData:{...state.playData,records,history,...(state.playData.songRecords?{songRecords}:{})}}:{})},moved,conflicts};
 }
 
 export function mergeCatalog(previous:Catalog|null,incoming:Catalog,state:AppState){

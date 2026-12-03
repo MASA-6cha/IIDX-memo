@@ -8,6 +8,10 @@ export const identityStateSchema=z.object({
  redirects:z.record(z.string().min(1).max(160).regex(/^[^:\s]+$/),z.string().min(1).max(160).regex(/^[^:\s]+$/)),
 }).strict();
 export type SongIdentities=z.infer<typeof identityStateSchema>;
+// Separate provider records verified against the same game song and SP/DP charts.
+export const verifiedPublicAliases:Record<string,string>=bundledIdentities.public_id_aliases;
+export const verifiedMusicAliases:Record<string,number>=bundledIdentities.music_id_aliases;
+export const currentMusicId=(id:number)=>verifiedMusicAliases[id]??id;
 const bundledLinks:Record<string,string>=Object.fromEntries(bundledIdentities.links.map(row=>[String(row.music_id),row.song_key.replace('iidx-data-table:','idt-')]));
 export const identityPublicId=(musicId:number,catalog:Catalog)=>catalog.songIdentities?.links[String(musicId)]??bundledLinks[String(musicId)];
 export const publicSongId=(song:Song)=>song.publicId??(/^idt-\d+$/.test(song.id)?song.id:undefined);
@@ -47,13 +51,64 @@ function combineSongs(group:Song[],id:string,links:Record<string,string>):Song{
  const linkedId=publicSongId(result)??(info?links[info.musicId]:undefined);
  return withNameAliases(result,group.flatMap(source=>songNames(source,linkedId)));
 }
+// Retire only reviewed identities. Keep conflicting saved associations for review.
+function catalogCorrespondences(catalog:Catalog,issues:Set<string>){
+ const links={...bundledLinks,...catalog.songIdentities?.links},aliases={...verifiedPublicAliases};
+ const musicMoves={...verifiedMusicAliases};
+ const publicClaims=new Map<number,Set<string>>();
+ function claim(music:number,pub:string){
+  const ids=publicClaims.get(music)??new Set<string>();
+  ids.add(verifiedPublicAliases[pub]??pub);publicClaims.set(music,ids);
+ }
+ for(const [music,pub] of Object.entries(links))claim(Number(music),pub);
+ for(const song of catalog.songs){
+  const pub=publicSongId(song);
+  if(pub&&song.importedInfo)claim(song.importedInfo.musicId,pub);
+ }
+ for(const [old,current] of Object.entries(musicMoves)){
+  const claims=new Set([...(publicClaims.get(Number(old))??[]),...(publicClaims.get(current)??[])]);
+  if(claims.size>1){
+   delete musicMoves[old];issues.add(`music_id ${old} / ${current}：曲IDの対応が競合しています`);continue;
+  }
+  aliases[`arcade-${old}`]=`arcade-${current}`;
+  if(links[old]){links[current]??=links[old];delete links[old];}
+ }
+ const claimedMusic=new Map<string,Set<number>>();
+ for(const [music,pubs] of publicClaims)for(const pub of pubs){
+  const ids=claimedMusic.get(pub)??new Set<number>();
+  ids.add(musicMoves[music]??music);claimedMusic.set(pub,ids);
+ }
+ for(const [old,current] of Object.entries(verifiedPublicAliases)){
+  if((claimedMusic.get(current)?.size??0)>1){
+   delete aliases[old];issues.add(`${old} / ${current}：異なるゲーム曲IDがあるため統合を保留しました`);
+  }
+ }
+ const canonical=(id:string)=>aliases[id]??id;
+ for(const key of Object.keys(links))links[key]=canonical(links[key]);
+ const redirects:Record<string,string>={...aliases};
+ for(const [from,to] of Object.entries(catalog.songIdentities?.redirects??{})){
+  if(canonical(from)!==canonical(to))redirects[canonical(from)]=canonical(to);
+ }
+ return {links,aliases,redirects,musicMoves};
+}
 // Titles help establish a unique correspondence once. Later refreshes use IDs.
 // Different music IDs, multiple public IDs and ambiguous names are never merged.
 export function reconcileSongIdentities(catalog:Catalog):Catalog{
- const links={...bundledLinks,...catalog.songIdentities?.links},redirects={...catalog.songIdentities?.redirects};
- const sameId=new Map<string,Song[]>();for(const s of catalog.songs)sameId.set(s.id,[...(sameId.get(s.id)??[]),s]);
+ const issues=new Set<string>();
+ const {links,aliases,redirects,musicMoves}=catalogCorrespondences(catalog,issues);
+ const sameId=new Map<string,Song[]>();
+ for(const song of catalog.songs){
+  const id=aliases[song.id]??song.id,pub=publicSongId(song);
+  let member=pub&&aliases[pub]?{...song,publicId:aliases[pub]}:song;
+  const info=song.importedInfo,next=info&&musicMoves[info.musicId];
+  if(info&&next)member={...member,importedInfo:{...info,musicId:next}};
+  const group=sameId.get(id)??[];
+  group.push(member);sameId.set(id,group);
+ }
+ // Prefer the current provider metadata when the old record was a placeholder.
+ for(const [id,group] of sameId)if(group.length>1)group.sort((a,b)=>Number(a.id!==id)-Number(b.id!==id));
  const songs=[...sameId].map(([id,group])=>combineSongs(group,id,links)),byId=new Map(songs.map(s=>[s.id,s]));
- const parent=new Map(songs.map(s=>[s.id,s.id])),issues=new Set<string>();
+ const parent=new Map(songs.map(s=>[s.id,s.id]));
  const root=(id:string):string=>{let next=parent.get(id)!;while(next!==parent.get(next))next=parent.get(next)!;return next;};
  const members=(id:string)=>songs.filter(s=>root(s.id)===root(id));
  const join=(a:Song,b:Song)=>{
@@ -86,16 +141,34 @@ export function reconcileSongIdentities(catalog:Catalog):Catalog{
   result.push(song);for(const s of group)if(s.id!==id)redirects[s.id]=id;
   const pub=publicSongId(song);if(pub&&song.importedInfo){const music=String(song.importedInfo.musicId);if(!links[music]||links[music]===pub)links[music]=pub;else issues.add(`${song.title}：保存された曲ID対応が競合しています`);}
  }
+ // A surviving row always owns its chart IDs, even after restoring older redirects.
+ for(const song of result)delete redirects[song.id];
+ const aliasTargets=new Set(Object.values(aliases));
+ for(const song of result){
+  const pub=publicSongId(song);
+  if(pub&&song.importedInfo&&(aliasTargets.has(pub)||aliasTargets.has(`arcade-${song.importedInfo.musicId}`))){
+   const arcadeId=`arcade-${song.importedInfo.musicId}`;
+   if(arcadeId!==song.id&&!byId.has(arcadeId))redirects[arcadeId]=song.id;
+  }
+ }
  for(const id of Object.keys(redirects)){redirects[id]=resolveSongId(redirects[id],redirects);if(id===redirects[id])delete redirects[id];}
  const chartGroups=new Map<string,Chart[]>();for(const chart of catalog.charts){const id=resolveChartId(chart.id,redirects);chartGroups.set(id,[...(chartGroups.get(id)??[]),chart]);}
  const charts=[...chartGroups].map(([id,group])=>{
   // Incoming public data is first; refresh ratings independently of analyzed fields.
-  const base=group.find(c=>!c.importedInfo)??group[0],community=group.find(c=>c.community)?.community;
+  const hasOldSource=group.length>1&&group.some(c=>aliases[c.songId]);
+  if(hasOldSource)group.sort((a,b)=>Number(!!aliases[a.songId])-Number(!!aliases[b.songId]));
+  const base=group.find(c=>!c.importedInfo)??group[0];
+  const community=hasOldSource?Object.assign({},...group.slice().reverse().map(c=>c.community)):group.find(c=>c.community)?.community;
   let chart:Chart={...base,id,songId:id.split(':')[0],...(community?{community}:{})};
+  if(hasOldSource){
+   chart.noteCount??=group.find(c=>c.noteCount!=null)?.noteCount;
+   chart.radar??=group.find(c=>c.radar)?.radar;
+  }
   for(const c of group.filter(c=>c.importedInfo).sort((a,b)=>a.importedInfo!.importedAt.localeCompare(b.importedInfo!.importedAt)))chart=applyAnalyzedChart(chart,{...chart.importedInfo,...c.importedInfo!});
   return chart;
  });
  const seriesNames={...catalog.seriesNames};
  for(const song of result)if(song.series>0&&!seriesNames[song.series])seriesNames[song.series]=builtInSeriesNames[song.series]??`IIDX ${song.series}`;
- return {...catalog,seriesNames,songs:result,charts,songIdentities:{links:Object.fromEntries(Object.entries(links).filter(([music])=>musicIndex.has(Number(music))||Object.hasOwn(catalog.songIdentities?.links??{},music))),redirects},identityIssues:[...issues]};
+ const savedMusicIds=new Set(Object.keys(catalog.songIdentities?.links??{}).map(id=>musicMoves[id]??Number(id)));
+ return {...catalog,seriesNames,songs:result,charts,songIdentities:{links:Object.fromEntries(Object.entries(links).filter(([music])=>musicIndex.has(Number(music))||savedMusicIds.has(Number(music)))),redirects},identityIssues:[...issues]};
 }

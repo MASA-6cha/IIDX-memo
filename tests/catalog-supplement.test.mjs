@@ -22,7 +22,7 @@ test('Public refresh and analyzed import replace fallback values without losing 
  assert.equal(first.songs[0].id,'idt-3401');assert.equal(first.songs[0].series,34);assert.equal(first.songs[0].removed,false);
  const source=base();source.charts[0].noteCount=1600;source.charts[0].radar.values=[130,null,null,null,null,null];
  const refreshed=mergeCatalog(first,source,initialState()).catalog;assert.equal(refreshed.charts[0].noteCount,1600);assert.deepEqual(refreshed.charts[0].radar.values,[130,90,20,0,0,null]);
- const raw=fixture();raw.schema='iidx-info-exporter/songs/1';raw.songs[0].music_id=34001;raw.songs[0].charts.SPA.note_count=1700;raw.songs[0].charts.SPA.radar.NOTES=140;
+ const raw=fixture();raw.schema='iidx-info-exporter/songs/1';raw.songs[0].music_id=34999;raw.songs[0].charts.SPA.note_count=1700;raw.songs[0].charts.SPA.radar.NOTES=140;
  const analyzed=mergeCatalogImport(first,parse(raw),{label:'songs.json'},at).catalog;
  assert.equal(analyzed.songs.length,1);assert.equal(analyzed.charts[0].id,'idt-3401:SP:ANOTHER');assert.equal(analyzed.charts[0].noteCount,1700);assert.equal(analyzed.charts[0].radar.values[0],140);
  const again=mergeCatalogImport(analyzed,parse(fixture()),origin,at).catalog;assert.equal(again.charts[0].noteCount,1700);
