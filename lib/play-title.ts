@@ -1,3 +1,4 @@
+import officialTitles from './official-song-titles.json';
 import {normalized} from './iidx-data';
 
 // Match keys only: keep the catalog's display titles and stable song IDs unchanged.
@@ -9,29 +10,22 @@ export const playTitleLatinKey=(title:string)=>playTitleFormatKey(title)
  .normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1').normalize('NFC')
  .replace(/æ/g,'ae').replace(/ø/g,'o');
 
-// Official score-list spellings checked against IIDX-Data-Table/textage/title.json.
-// Use explicit IDs for omitted symbols, title changes and provider typos. Do not
-// strip arbitrary symbols, Japanese dakuten or interchangeable-looking letters.
-export const officialPlayTitleAliases:Record<string,string[]>={
- 'idt-425':['LOVE WILL・・・'],
- 'idt-930':['LOVE SHINE'],
- 'idt-950':['Sweet Sweet Magic'],
- 'idt-1137':['Raspberry Heart(English version)'],
- 'idt-1316':['Double Loving Heart'],
- 'idt-1409':['CROSSROAD ～Left Story～'],
- 'idt-1612':['Punch Love 仮面'],
- 'idt-2080':['キャトられ恋はモ～モク'],
- 'idt-2131':['超!!遠距離らぶメ～ル'],
- 'idt-2160':['ATHER'],
- 'idt-2228':['表裏一体！？怪盗いいんちょの悩み'],
- 'idt-2370':['ギョギョっと人魚 爆婚ブライダル'],
- 'idt-2435':['火影'],
- 'idt-2442':['!Viva!'],
- 'idt-2664':['X-DEN'],
- 'idt-2685':['CODE:0'],
- 'idt-2812':['POLKAMANIA'],
- 'idt-3041':['RINNE'],
- 'idt-3212':['FERMI PARADOX'],
- 'idt-3233':['オッドラヴィ'],
- 'idt-3411':['NOMAD (feat. らっぷびと)'],
-};
+// The same official spelling is valid for both the CSV and score-list imports.
+export const officialPlayTitleAliases:Record<string,string[]>=officialTitles;
+
+// Some distinct arcade songs differ only in capitalization on the official site.
+// Keep their identities separate even if the other song's chart is absent locally.
+const officialCases=new Map<string,Set<string>>();
+for(const titles of Object.values(officialTitles)){
+ for(const title of titles){
+  const key=playTitleKey(title);
+  const variants=officialCases.get(key)??new Set<string>();
+  variants.add(title.normalize('NFKC'));
+  officialCases.set(key,variants);
+ }
+}
+export function caseDistinctOfficialTitle(title:string){
+ const variants=officialCases.get(playTitleKey(title));
+ const spelling=title.normalize('NFKC').trim();
+ return variants&&variants.size>1&&variants.has(spelling)?spelling:null;
+}

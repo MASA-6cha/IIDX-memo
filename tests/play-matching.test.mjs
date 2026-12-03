@@ -105,3 +105,17 @@ test('Unresolved CSV round-trips escaped titles, zero-score lamps and NO PLAY sc
  const saved=applyPlayImport(initialState(),matches,score.importedAt).playData.records['idt-3212:SP:ANOTHER'];
  assert.equal(saved.lamp,'NO PLAY');assert.equal(saved.exScore,2010);assert.equal(saved.djLevel,'AA');
 });
+
+test('Official case-distinct songs stay separate at equal levels and with a partial database',()=>{
+ const ss=[
+  {id:'idt-2894',title:'Zenith',artist:"Snail's House",removed:false},
+  {id:'idt-3065',title:'ZEИITH',artist:'Ashrount vs polysha',removed:false},
+ ];
+ const cc=ss.map(s=>({...charts[0],id:s.id+':DP:HYPER',songId:s.id,mode:'DP',difficulty:'HYPER',level:9}));
+ const rows=data(['Zenith','ZENITH'].map(name=>entry(name,'HYPER',9,'DP')));
+ assert.deepEqual(matchPlayImport(rows,ss,cc).map(m=>m.target?.id),cc.map(c=>c.id));
+ for(const index of [0,1]){
+  const result=matchPlayImport(rows,[ss[index]],[cc[index]]);
+  assert.equal(result[index].target.id,cc[index].id);assert.equal(result[1-index].target,null);
+ }
+});

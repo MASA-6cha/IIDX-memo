@@ -46,6 +46,12 @@ test('Convert stable IDs, removed songs, newer series and chart-specific BPM cor
  assert.equal(find('idt-9000:SP:ANOTHER').soflan,true);
 });
 
+test('Songs published before their BPM keep their identity and available charts',()=>{
+ const data=payload();delete data.charts[9000].bpm;
+ const catalog=parseCatalog(data),chart=catalog.charts.find(c=>c.id==='idt-9000:DP:HYPER');
+ assert.equal(chart.bpm,'—');assert.equal(chart.level,9);assert.equal(chart.noteCount,888);
+});
+
 test('Source IDs keep SP 1P/2P, DP comments and all favorite memberships through migration',()=>{
  const c=parseCatalog(payload()),state=initialState();
  for(const key of ['mei:SP:ANOTHER:1P','mei:SP:ANOTHER:2P','mei:DP:ANOTHER','era:DP:HYPER']){state.notes[key]={...blankNote(),left:{...blankNote().left,comment:key}};}

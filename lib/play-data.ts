@@ -2,7 +2,7 @@ import {officialSeriesNumber,officialLastPlayed} from './official-score-csv';
 import {songNames} from './song-identity';
 import {z} from 'zod';
 import {difficulties,type AppState,type Chart,type Difficulty,type Mode,type Song} from './iidx-data';
-import {playTitleKey,playTitleFormatKey,playTitleLatinKey} from './play-title';
+import {caseDistinctOfficialTitle,playTitleKey,playTitleFormatKey,playTitleLatinKey} from './play-title';
 import {lamps,playCsvHeaders} from './play-format';
 export {lamps,playCsvHeaders} from './play-format';
 
@@ -145,13 +145,14 @@ export function playMatchIssue(match:PlayMatch):string{
 }
 export function matchPlayImport(data:PlayImport,songs:Song[],charts:Chart[],choices:Record<number,string>={}):PlayMatch[]{
  const songMap=new Map(songs.map(s=>[s.id,s]));
+ const namesBySong=new Map(songs.map(song=>[song.id,songNames(song)]));
  // Exact spelling first, then formatting, then Latin accents. Each fallback
  // retains collisions rather than guessing a song from a similar-looking name.
  const lookups=[playTitleKey,playTitleFormatKey,playTitleLatinKey].map(keyOf=>{
   const index=new Map<string,Chart[]>();
   for(const chart of charts){
    const song=songMap.get(chart.songId);if(!song)continue;
-   const titles=songNames(song).map(name=>name.title);
+   const titles=namesBySong.get(song.id)!.map(name=>name.title);
    for(const title of new Set(titles.map(keyOf))){const key=`${chart.mode}:${chart.difficulty}:${title}`;index.set(key,[...(index.get(key)??[]),chart]);}
   }
   return {keyOf,index};
@@ -159,7 +160,11 @@ export function matchPlayImport(data:PlayImport,songs:Song[],charts:Chart[],choi
  const matches:PlayMatch[]=data.entries.map((entry,index)=>{
   let candidates:Chart[]=[];
   for(const lookup of lookups){candidates=lookup.index.get(`${entry.mode}:${entry.difficulty}:${lookup.keyOf(entry.title)}`)??[];if(candidates.length)break;}
-  if(candidates.length>1&&entry.artist){const exact=candidates.filter(c=>songNames(songMap.get(c.songId)!).some(name=>playTitleKey(name.artist)===playTitleKey(entry.artist!)));if(exact.length)candidates=exact;}
+  if(candidates.length>1&&entry.artist){const exact=candidates.filter(c=>namesBySong.get(c.songId)!.some(name=>playTitleKey(name.artist)===playTitleKey(entry.artist!)));if(exact.length)candidates=exact;}
+  const exactCase=caseDistinctOfficialTitle(entry.title);
+  if(exactCase!==null){
+   candidates=candidates.filter(chart=>namesBySong.get(chart.songId)!.some(name=>name.title.normalize('NFKC').trim()===exactCase));
+  }
   // These imports come from the arcade score list. Prefer its current catalog
   // entry over archived/CS revisions, but retain every candidate for review.
   const current=candidates.filter(c=>songMap.get(c.songId)!.removed===false&&!songMap.get(c.songId)!.retained&&!c.retained);

@@ -13,7 +13,7 @@ const bpmSchema=z.union([speedRange,z.object({sp:z.array(speedRange).length(5),d
 const titleSchema=z.record(sourceId,z.string().min(1).max(512));
 const infoSchema=z.record(sourceId,z.object({artist:z.string().max(1024),version:z.number().int().min(-1).max(999)}));
 const noteCounts=z.array(z.number().int().min(0).max(100000)).length(5);
-const chartSchema=z.record(sourceId,z.object({bpm:bpmSchema,in_ac:z.boolean(),in_inf:z.boolean(),level:z.object({sp:z.array(z.number().int().min(0).max(12)).length(5),dp:z.array(z.number().int().min(0).max(12)).length(5)}),notes:z.object({sp:noteCounts,dp:noteCounts}).optional()}));
+const chartSchema=z.record(sourceId,z.object({bpm:bpmSchema.default(0),in_ac:z.boolean(),in_inf:z.boolean(),level:z.object({sp:z.array(z.number().int().min(0).max(12)).length(5),dp:z.array(z.number().int().min(0).max(12)).length(5)}),notes:z.object({sp:noteCounts,dp:noteCounts}).optional()}));
 const versionSchema=z.array(z.string().min(1).max(100)).min(3).max(1000);
 
 import {canonicalChartId,canonicalSongId} from './iidx-ids';

@@ -18,15 +18,17 @@ export function seriesFromMusicId(musicId:number):number|null{
  const series=Math.floor(musicId/1000);
  return series>=1&&series<=99?series:null;
 }
-export function songNames(song:Song){
- const names=[{title:song.title,artist:song.artist},...(song.nameAliases??[]),...(officialPlayTitleAliases[publicSongId(song)??song.id]??[]).map(title=>({title,artist:song.artist}))];
+export function songNames(song:Song,linkedId=publicSongId(song)){
+ const names=[{title:song.title,artist:song.artist},...(song.nameAliases??[]),...(officialPlayTitleAliases[linkedId??song.id]??[]).map(title=>({title,artist:song.artist}))];
  return [...new Map(names.map(name=>[JSON.stringify(name),name])).values()];
 }
 const key=(name:{title:string;artist:string})=>JSON.stringify([playTitleFormatKey(name.title),playTitleFormatKey(name.artist)]);
 export function resolveSongId(id:string,redirects:Record<string,string>={}){const seen=new Set<string>();while(redirects[id]&&!seen.has(id)){seen.add(id);id=redirects[id];}return id;}
 export function resolveChartId(id:string,redirects:Record<string,string>={}){const [song,...rest]=id.split(':');return [resolveSongId(song,redirects),...rest].join(':');}
 export function rememberSongNames(song:Song,...sources:Song[]):Song{
- const names=sources.flatMap(songNames);
+ return withNameAliases(song,sources.flatMap(source=>songNames(source)));
+}
+function withNameAliases(song:Song,names:ReturnType<typeof songNames>):Song{
  return {...song,nameAliases:[...new Map(names.map(name=>[JSON.stringify(name),name])).values()].filter(name=>name.title!==song.title||name.artist!==song.artist)};
 }
 export function applyAnalyzedChart(chart:Chart,info:ImportedChartInfo):Chart{
@@ -36,19 +38,21 @@ export function applyAnalyzedChart(chart:Chart,info:ImportedChartInfo):Chart{
  if(info.radarValues!==undefined)result.radar=info.radarValues===null?null:{values:info.radarValues,notes:result.noteCount??0};
  return result;
 }
-function combineSongs(group:Song[],id:string):Song{
+function combineSongs(group:Song[],id:string,links:Record<string,string>):Song{
  const publicSong=group.find(song=>publicSongId(song)),latest=group.filter(song=>song.importedInfo).sort((a,b)=>b.importedInfo!.importedAt.localeCompare(a.importedInfo!.importedAt))[0];
  const base=publicSong??group[0],info=latest?.importedInfo;
  const inferred=info?seriesFromMusicId(info.musicId):null;
  const result:Song={...base,id,...(base.series===-2&&inferred!==null?{series:inferred}:{}),...(publicSong?{publicId:publicSongId(publicSong)}:{}),...(info?{title:info.title,artist:info.artist,importedInfo:info,bpm:latest!.bpm,soflan:latest!.soflan,...(info.genre!==undefined?{genre:info.genre}:{})}:{}),...(publicSong?{availabilityUnknown:false}:{})};
- return rememberSongNames(result,...group);
+ // An exporter-only catalog may have a verified link before the public DB is downloaded.
+ const linkedId=publicSongId(result)??(info?links[info.musicId]:undefined);
+ return withNameAliases(result,group.flatMap(source=>songNames(source,linkedId)));
 }
 // Titles help establish a unique correspondence once. Later refreshes use IDs.
 // Different music IDs, multiple public IDs and ambiguous names are never merged.
 export function reconcileSongIdentities(catalog:Catalog):Catalog{
  const links={...bundledLinks,...catalog.songIdentities?.links},redirects={...catalog.songIdentities?.redirects};
  const sameId=new Map<string,Song[]>();for(const s of catalog.songs)sameId.set(s.id,[...(sameId.get(s.id)??[]),s]);
- const songs=[...sameId].map(([id,group])=>combineSongs(group,id)),byId=new Map(songs.map(s=>[s.id,s]));
+ const songs=[...sameId].map(([id,group])=>combineSongs(group,id,links)),byId=new Map(songs.map(s=>[s.id,s]));
  const parent=new Map(songs.map(s=>[s.id,s.id])),issues=new Set<string>();
  const root=(id:string):string=>{let next=parent.get(id)!;while(next!==parent.get(next))next=parent.get(next)!;return next;};
  const members=(id:string)=>songs.filter(s=>root(s.id)===root(id));
@@ -78,7 +82,7 @@ export function reconcileSongIdentities(catalog:Catalog):Catalog{
  const result:Song[]=[];
  for(const group of groups.values()){
   // Keep an established analyzed identity, including arcade-* IDs already in use.
-  const preferred=group.find(s=>s.importedInfo),id=preferred?.id??group[0].id,song=combineSongs(group,id);
+  const preferred=group.find(s=>s.importedInfo),id=preferred?.id??group[0].id,song=combineSongs(group,id,links);
   result.push(song);for(const s of group)if(s.id!==id)redirects[s.id]=id;
   const pub=publicSongId(song);if(pub&&song.importedInfo){const music=String(song.importedInfo.musicId);if(!links[music]||links[music]===pub)links[music]=pub;else issues.add(`${song.title}：保存された曲ID対応が競合しています`);}
  }

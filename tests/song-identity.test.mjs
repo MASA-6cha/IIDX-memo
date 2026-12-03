@@ -99,3 +99,24 @@ test('Saved provider spellings still match score imports after analysis renames 
  const result=matchPlayImport({entries:[{mode:'SP',title:'ＡＢＣ ～test～',difficulty:'ANOTHER',level:11,score:{}}],legacy:false,duplicates:0},catalog.songs,catalog.charts);
  assert.equal(result[0].target.id,'idt-999001:SP:ANOTHER');
 });
+
+test('Official titles resolve by music_id before a public DB download and survive either import order',async()=>{
+ const {matchPlayImport}=await loadSource('../lib/play-data.ts');
+ const {reconcileStoredCatalog}=await loadSource('../lib/catalog-import.ts');
+ const game=input(13047,'Double&#9825;&#9825;Loving Heart','Tatsh feat. Junko Hirata & Sayaka Minami');
+ const provider=base([song('idt-1316','Double ♥♥ Loving Heart','Tatsh feat. Junko Hirata & Sayaka Minami')]);
+ const gameOnly=mergeCatalogImport(null,game,origin,at).catalog;
+ const legacy=structuredClone(gameOnly);delete legacy.songs[0].nameAliases;delete legacy.songIdentities;
+ const importedFirst=mergeCatalog(gameOnly,provider,initialState()).catalog;
+ const providerFirst=mergeCatalogImport(provider,game,origin,at).catalog;
+ for(const catalog of [gameOnly,reconcileStoredCatalog(legacy),importedFirst,providerFirst]){
+  const [s]=catalog.songs;assert.equal(catalog.songs.length,1);
+  assert.equal(s.title,game.songs[0].title);
+  assert(songNames(s).some(n=>n.title==='Double Loving Heart'));
+  const entry={mode:'SP',title:'Double Loving Heart',difficulty:'ANOTHER',level:11,score:{}};
+  const [match]=matchPlayImport({entries:[entry],legacy:false,duplicates:0},catalog.songs,catalog.charts);
+  assert.equal(match.target?.id,s.id+':SP:ANOTHER');
+ }
+ assert.equal(importedFirst.songs[0].id,gameOnly.songs[0].id);
+ assert.equal(providerFirst.songs[0].id,provider.songs[0].id);
+});
